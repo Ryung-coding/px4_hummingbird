@@ -1,0 +1,22 @@
+# RGB-D 점군을 복셀 지도와 RViz에 전달
+- ros_topic_name: /rgbd_camera/points
+  gz_topic_name: /rgbd_camera/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS
+
+# RViz에 원본 깊이 영상 전달
+- ros_topic_name: /rgbd_camera/depth_image
+  gz_topic_name: /rgbd_camera/depth_image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+  lazy: true
+
+# 카메라 내부 파라미터 전달
+- ros_topic_name: /rgbd_camera/camera_info
+  gz_topic_name: /rgbd_camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS
+  lazy: true

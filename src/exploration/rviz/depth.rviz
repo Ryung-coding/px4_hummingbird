@@ -1,0 +1,73 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground grid
+      Enabled: true
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+    - Class: rviz_default_plugins/Pose
+      Name: Drone pose
+      Enabled: true
+      Shape: Axes
+      Topic:
+        Value: /localization/pose
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Accumulated depth scan
+      Enabled: true
+      Color Transformer: AxisColor
+      Style: Points
+      Size (Pixels): 3
+      Topic:
+        Value: /exploration/depth_scan
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Depth points
+      Enabled: true
+      Color Transformer: FlatColor
+      Style: Points
+      Size (Pixels): 2
+      Topic:
+        Value: /rgbd_camera/points
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Planner state and trajectory
+      Enabled: true
+      Topic:
+        Value: /cmd/planning_markers
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: AVP candidates and selected sequence
+      Enabled: true
+      Topic:
+        Value: /exploration/avp_viewpoints
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Map
+      Name: Baseline free grid
+      Enabled: false
+      Alpha: 0.35
+      Topic:
+        Value: /exploration/free_grid
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Image
+      Name: Depth image
+      Enabled: true
+      Topic:
+        Value: /rgbd_camera/depth_image
+        Reliability Policy: Best Effort
+  Enabled: true
+  Global Options:
+    Fixed Frame: odom
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3
+Window Geometry:
+  Width: 1200
+  Height: 800

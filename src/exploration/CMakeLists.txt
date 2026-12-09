@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.8)
+project(exploration)
+
+find_package(ament_cmake REQUIRED)
+find_package(cmd REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(visualization_msgs REQUIRED)
+
+add_executable(subgoal src/subgoal.cpp)
+target_compile_features(subgoal PRIVATE cxx_std_17)
+if(NOT CMAKE_BUILD_TYPE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(subgoal PRIVATE -O2)
+endif()
+target_include_directories(subgoal PRIVATE ${cmd_INCLUDE_DIRS}/cmd)
+ament_target_dependencies(subgoal geometry_msgs nav_msgs rclcpp sensor_msgs std_msgs tf2_ros visualization_msgs)
+target_link_libraries(subgoal Eigen3::Eigen)
+install(TARGETS subgoal DESTINATION lib/${PROJECT_NAME})
+
+install(FILES launch/run.launch.py DESTINATION share/${PROJECT_NAME}/launch)
+install(FILES config/bridge.yaml DESTINATION share/${PROJECT_NAME}/config)
+install(FILES rviz/depth.rviz DESTINATION share/${PROJECT_NAME}/rviz)
+
+install(PROGRAMS scripts/depth_scan.py DESTINATION lib/${PROJECT_NAME})
+
+ament_package()
