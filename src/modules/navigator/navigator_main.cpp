@@ -635,6 +635,16 @@ void Navigator::run()
 
 				rep->current.alt = cmd.param7;
 
+#if defined(CONFIG_PLATFORM_POSIX)
+				int32_t sys_autostart = 0;
+				param_get(param_find("SYS_AUTOSTART"), &sys_autostart);
+
+				if (sys_autostart == 4022) {
+					// Hummingbird SITL uses the airframe's relative takeoff height.
+					rep->current.alt = NAN;
+				}
+#endif
+
 				rep->current.valid = true;
 				rep->current.timestamp = hrt_absolute_time();
 

@@ -7,4 +7,5 @@ models/*
 worlds/*
 !worlds/KI_demo_KARPE.sdf
 !worlds/KI_demo_outdoor.sdf
+!worlds/HB_dev_env.sdf
 !models/hummingbird/**

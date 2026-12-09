@@ -1,0 +1,535 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<sdf version="1.9">
+  <world name="HB_dev_env">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+    <physics type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic"/>
+    <scene>
+      <grid>false</grid>
+      <ambient>0.55 0.55 0.55 1</ambient>
+      <background>0.80 0.82 0.85 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <model name="ground_plane">
+      <static>true</static>
+      <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+      <link name="link">
+        <collision name="collision">
+          <pose>0.000000 0.000000 -5.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>100000.00000 100000.00000 10.00000</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.800 0.800 0.800 1.000</ambient>
+            <diffuse>0.800 0.800 0.800 1.000</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <light name="sunUTC" type="directional">
+      <pose>0 0 500 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1.2</intensity>
+      <direction>0 0 -1</direction>
+      <diffuse>0.95 0.95 0.95 1</diffuse>
+      <specular>0.30 0.30 0.30 1</specular>
+      <attenuation>
+        <range>2000</range>
+        <linear>0</linear>
+        <constant>1</constant>
+        <quadratic>0</quadratic>
+      </attenuation>
+      <spot>
+        <inner_angle>0</inner_angle>
+        <outer_angle>0</outer_angle>
+        <falloff>0</falloff>
+      </spot>
+    </light>
+    <light name="indoor_ceiling_fill" type="point">
+      <pose>4.5 0 2.70 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <intensity>1.2</intensity>
+      <diffuse>1.0 0.99 0.96 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <attenuation>
+        <range>12</range>
+        <constant>0.6</constant>
+        <linear>0.07</linear>
+        <quadratic>0.015</quadratic>
+      </attenuation>
+    </light>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg>8.546163739800146</longitude_deg>
+      <elevation>488</elevation>
+    </spherical_coordinates>
+    <!-- CORRIDOR BASELINE (Gazebo world frame: ENU; units: m, rad) -->
+    <!-- Interior bounds: X [-1.5, 10.5], Y [-3, 3], Z [0, 3.6]. Forward: +X (PX4 NED +Y). -->
+    <!-- START / requested external drone spawn pose (ENU): 0 0 0.20 0 0 0. NED yaw: 90 deg. -->
+    <!-- START is a reference only; the vehicle is spawned by PX4, not by this world. Verify spawn clearance for the model. -->
+    <!-- GOAL / nominal flight target (ENU): 9.0 0 1.50; corresponding NED: 0 9.0 -1.50. -->
+    <!-- All four perimeter walls and internal walls have matching collision geometry. -->
+    <model name="corridor_wall_x_minus">
+      <static>true</static>
+      <pose>-1.55 0 1.800000 0 0 0</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.10 6.20 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.10 6.20 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="corridor_wall_x_plus">
+      <static>true</static>
+      <pose>10.55 0 1.800000 0 0 0</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.10 6.20 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.10 6.20 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="corridor_wall_y_minus">
+      <static>true</static>
+      <pose>4.5 -3.05 1.800000 0 0 0</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>12.20 0.10 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>12.20 0.10 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="corridor_wall_y_plus">
+      <static>true</static>
+      <pose>4.5 3.05 1.800000 0 0 0</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>12.20 0.10 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <pose>0.000000 0.000000 0.000000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>12.20 0.10 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- Gap A / left: Y=[1.30,3.00], open entrance, dead end begins at X=8.25 (before GOAL X=9.00). -->
+    <!-- Gap B / right: vertical slit Y=[-2.70,-2.60], Z=[0,3.60]; clear width 0.10 m, upright (90 deg to floor). -->
+    <model name="partition_right_edge">
+      <static>true</static>
+      <pose>4.500000 -2.875000 1.800000 0.000000 0.000000 0.000000</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <geometry>
+            <box>
+              <size>0.100000 0.350000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <geometry>
+            <box>
+              <size>0.100000 0.350000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="partition_right_center">
+      <static>true</static>
+      <pose>4.500000 -1.675000 1.800000 0.000000 0.000000 0.000000</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <geometry>
+            <box>
+              <size>0.100000 1.850000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <geometry>
+            <box>
+              <size>0.100000 1.850000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="partition_left_center">
+      <static>true</static>
+      <pose>4.500000 1.025000 1.800000 0.000000 0.000000 0.000000</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <geometry>
+            <box>
+              <size>0.100000 0.550000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <geometry>
+            <box>
+              <size>0.100000 0.550000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="left_dead_end_divider">
+      <static>true</static>
+      <pose>6.400000 1.250000 1.800000 0.000000 0.000000 0.000000</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <geometry>
+            <box>
+              <size>3.900000 0.100000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <geometry>
+            <box>
+              <size>3.900000 0.100000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="left_dead_end_cap">
+      <static>true</static>
+      <pose>8.300000 2.125000 1.800000 0.000000 0.000000 0.000000</pose>
+      <link name="wall">
+        <visual name="white_surface">
+          <geometry>
+            <box>
+              <size>0.100000 1.850000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.950 0.950 0.950 1.000</ambient>
+            <diffuse>0.950 0.950 0.950 1.000</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_wall">
+          <geometry>
+            <box>
+              <size>0.100000 1.850000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- INTERNAL LAYOUT v2: +X forward; +Y left; -Y right. A and B unchanged. All dimensions in metres. -->
+    <!-- C: the original sloping wall ends in a short vertical lip at X=2.00, Z=2.35. -->
+    <!-- Cross above the lip between the full-height side walls, then descend toward the recessed inlet. -->
+    <model name="center_occluder_front">
+      <static>true</static>
+      <pose>2.551369507 0.000000000 0.895000000 0.000000000 1.047197551 0.000000000</pose>
+      <link name="structure">
+        <visual name="sloped_front_visual">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.205478028 2.100000000 0.100000000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="sloped_front_collision">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.205478028 2.100000000 0.100000000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="center_occluder_lip">
+      <static>true</static>
+      <pose>2.00 0 2.08 0 0 0</pose>
+      <link name="structure">
+        <visual name="lip_visual">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry><box><size>0.14 2.10 0.54</size></box></geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="lip_collision">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry><box><size>0.14 2.10 0.54</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="center_occluder_left">
+      <static>true</static>
+      <pose>3.245000000 1.000000000 1.800000 0.000000000 0.000000000 0.000000000</pose>
+      <link name="structure">
+        <visual name="solid_side_visual">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.610000000 0.100000000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_side_collision">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.610000000 0.100000000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="center_occluder_right">
+      <static>true</static>
+      <pose>3.245000000 -1.000000000 1.800000 0.000000000 0.000000000 0.000000000</pose>
+      <link name="structure">
+        <visual name="solid_side_visual">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.610000000 0.100000000 3.600000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="solid_side_collision">
+          <pose>0.000000000 0.000000000 0.000000000 0.000000000 0.000000000 0.000000000</pose>
+          <geometry>
+            <box>
+              <size>2.610000000 0.100000000 3.600000</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- C rectangular duct: X=[4.40,8.70], clear opening Y=[-0.70,0.70], Z=[0.80,2.20], 0.10 m wall thickness. -->
+    <model name="center_rectangular_duct">
+      <static>true</static>
+      <pose>6.55 0 1.50 0 0 0</pose>
+      <link name="structure">
+        <visual name="roof_visual">
+          <pose>0 0 0.75 0 0 0</pose>
+          <geometry><box><size>4.30 1.60 0.10</size></box></geometry>
+          <material>
+            <ambient>0.65 0.68 0.72 1</ambient>
+            <diffuse>0.65 0.68 0.72 1</diffuse>
+          </material>
+        </visual>
+        <collision name="roof_collision">
+          <pose>0 0 0.75 0 0 0</pose>
+          <geometry><box><size>4.30 1.60 0.10</size></box></geometry>
+        </collision>
+        <visual name="floor_visual">
+          <pose>0 0 -0.75 0 0 0</pose>
+          <geometry><box><size>4.30 1.60 0.10</size></box></geometry>
+          <material>
+            <ambient>0.65 0.68 0.72 1</ambient>
+            <diffuse>0.65 0.68 0.72 1</diffuse>
+          </material>
+        </visual>
+        <collision name="floor_collision">
+          <pose>0 0 -0.75 0 0 0</pose>
+          <geometry><box><size>4.30 1.60 0.10</size></box></geometry>
+        </collision>
+        <visual name="left_visual">
+          <pose>0 0.75 0 0 0 0</pose>
+          <geometry><box><size>4.30 0.10 1.40</size></box></geometry>
+          <material>
+            <ambient>0.65 0.68 0.72 1</ambient>
+            <diffuse>0.65 0.68 0.72 1</diffuse>
+          </material>
+        </visual>
+        <collision name="left_collision">
+          <pose>0 0.75 0 0 0 0</pose>
+          <geometry><box><size>4.30 0.10 1.40</size></box></geometry>
+        </collision>
+        <visual name="right_visual">
+          <pose>0 -0.75 0 0 0 0</pose>
+          <geometry><box><size>4.30 0.10 1.40</size></box></geometry>
+          <material>
+            <ambient>0.65 0.68 0.72 1</ambient>
+            <diffuse>0.65 0.68 0.72 1</diffuse>
+          </material>
+        </visual>
+        <collision name="right_collision">
+          <pose>0 -0.75 0 0 0 0</pose>
+          <geometry><box><size>4.30 0.10 1.40</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+    <model name="partition_center_duct_surround">
+      <static>true</static>
+      <pose>4.50 0 0 0 0 0</pose>
+      <link name="structure">
+        <visual name="upper_visual">
+          <pose>0 0 2.90 0 0 0</pose>
+          <geometry><box><size>0.10 1.90 1.40</size></box></geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="upper_collision">
+          <pose>0 0 2.90 0 0 0</pose>
+          <geometry><box><size>0.10 1.90 1.40</size></box></geometry>
+        </collision>
+        <visual name="lower_visual">
+          <pose>0 0 0.40 0 0 0</pose>
+          <geometry><box><size>0.10 1.90 0.80</size></box></geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="lower_collision">
+          <pose>0 0 0.40 0 0 0</pose>
+          <geometry><box><size>0.10 1.90 0.80</size></box></geometry>
+        </collision>
+        <visual name="left_visual">
+          <pose>0 0.825 1.50 0 0 0</pose>
+          <geometry><box><size>0.10 0.25 1.40</size></box></geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="left_collision">
+          <pose>0 0.825 1.50 0 0 0</pose>
+          <geometry><box><size>0.10 0.25 1.40</size></box></geometry>
+        </collision>
+        <visual name="right_visual">
+          <pose>0 -0.825 1.50 0 0 0</pose>
+          <geometry><box><size>0.10 0.25 1.40</size></box></geometry>
+          <material>
+            <ambient>0.95 0.95 0.95 1</ambient>
+            <diffuse>0.95 0.95 0.95 1</diffuse>
+          </material>
+        </visual>
+        <collision name="right_collision">
+          <pose>0 -0.825 1.50 0 0 0</pose>
+          <geometry><box><size>0.10 0.25 1.40</size></box></geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- Visibility check example (ENU body pose): X=3.65 Y=0 Z=2.80, pitch=+60 deg in FLU (nose down). This is not a commanded trajectory. Check swept aircraft clearance when crossing the lip and aligning to the horizontal duct. -->
+  </world>
+</sdf>
