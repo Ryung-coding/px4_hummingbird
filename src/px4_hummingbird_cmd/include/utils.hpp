@@ -505,9 +505,9 @@ utils::TargetCMD contact_demo(double t)
 {
     static constexpr double YAW_DEG = 45.0;               // [deg]
 
-    static constexpr double LETTER_CENTER_DIST = 0.39;    // [m]
-    static constexpr double LETTER_HEIGHT      = 0.46;    // [m]
-    static constexpr double LETTER_WIDTH       = 0.26;    // [m]
+    static constexpr double LETTER_CENTER_DIST = 0.35;    // [m]
+    static constexpr double LETTER_HEIGHT      = 0.40;    // [m]
+    static constexpr double LETTER_WIDTH       = 0.25;    // [m]
 
     static constexpr double APPROACH_DIST = 1.0;          // [m]
     static constexpr double APPROACH_TIME = 5.0;          // [s]
@@ -515,7 +515,7 @@ utils::TargetCMD contact_demo(double t)
 
     static constexpr double WRITING_VEL = 0.10;           // [m/s]
 
-    static constexpr double PEN_LIFT_DIST     = 0.10;     // [m]
+    static constexpr double PEN_LIFT_DIST     = 0.20;     // [m]
     static constexpr double PEN_LIFT_TIME     = 2.0;      // [s]
     static constexpr double PEN_TRANSFER_TIME = 3.0;      // [s]
     static constexpr double PEN_APPROACH_TIME = 2.0;      // [s]
