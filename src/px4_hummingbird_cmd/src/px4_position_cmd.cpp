@@ -527,6 +527,7 @@ private:
       else if (trajectory_name_ == "att")      path_target = utils::attPath(trajectory_time_sec);
       else if (trajectory_name_ == "step_att") path_target = utils::stepAttPath(trajectory_time_sec);
       else if (trajectory_name_ == "circle_demo") path_target = utils::circle_demo(trajectory_time_sec);
+      else if (trajectory_name_ == "contact_demo") path_target = utils::contact_demo(trajectory_time_sec);
       else if (trajectory_name_ == "demo_straight") path_target = utils::demo_straight(trajectory_time_sec);
       else if (trajectory_name_ == "avp") path_target = utils::avp_demo(trajectory_time_sec);
       else if (trajectory_name_ == "avp_full") path_target = utils::avp_full_demo(trajectory_time_sec);
@@ -570,7 +571,7 @@ private:
 
     message.timestamp = timestamp_us;
     message.position = {static_cast<float>(target.x), static_cast<float>(target.y), static_cast<float>(target.z)};
-    const bool moving_path = trajectory_name_ == "pos" || trajectory_name_ == "demo_straight" || trajectory_name_ == "avp" || trajectory_name_ == "avp_full";
+    const bool moving_path = trajectory_name_ == "pos" || trajectory_name_ == "demo_straight" || trajectory_name_ == "contact_demo" || trajectory_name_ == "avp" || trajectory_name_ == "avp_full";
     message.velocity = {moving_path ? static_cast<float>(target.vx) : nan, moving_path ? static_cast<float>(target.vy) : nan, moving_path ? static_cast<float>(target.vz) : nan};
     message.acceleration = {nan, nan, nan};
     message.jerk = {nan, nan, nan};

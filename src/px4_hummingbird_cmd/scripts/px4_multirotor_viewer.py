@@ -574,6 +574,10 @@ class Px4ViewerNode(Node):
         self.opti_arrival_times = deque()
         self.last_opti_health_sample_t = -math.inf
 
+        self.path_recording = False
+        self.path_points = []
+        self.path_revision = 0
+
         self.buf_pos = Ring(MAX_SAMPLES, 4)
         self.buf_pos_sp = Ring(MAX_SAMPLES, 4)
         self.buf_vel = Ring(MAX_SAMPLES, 4)
@@ -681,6 +685,9 @@ class Px4ViewerNode(Node):
         with self.lock:
             self._mark_rx_unlocked("vehicle_local_position", t)
             self.buf_pos.push([t, pos[0], pos[1], pos[2]])
+            if self.path_recording and msg.xy_valid and msg.z_valid and np.all(np.isfinite(pos)):
+                self.path_points.append(pos.tolist())
+                self.path_revision += 1
             self.buf_vel.push([t, vel[0], vel[1], vel[2]])
             use_fallback = self.real_mode and (self.last_fmu_odom_rx is None or (t - self.last_fmu_odom_rx) > 1.0)
 
@@ -1389,6 +1396,7 @@ class ViewerWindow(QtWidgets.QMainWindow):
         self._build_state_tab()
         self._build_velocity_tab()
         self._build_act_tab()
+        tabs.addTab(self._build_path_tab(), "3D Path")
 
         if node.real_mode:
             self.real_tab = QtWidgets.QWidget()
@@ -1411,6 +1419,64 @@ class ViewerWindow(QtWidgets.QMainWindow):
         self.timer = QtCore.QTimer()
         self.timer.timeout.connect(self._update)
         self.timer.start(UPDATE_MS)
+
+    def _build_path_tab(self):
+        tab = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(tab)
+        controls = QtWidgets.QHBoxLayout()
+        self.path_start = QtWidgets.QPushButton("Start")
+        self.path_start.setCheckable(True)
+        self.path_start.toggled.connect(self._toggle_path_recording)
+        clear = QtWidgets.QPushButton("Clear")
+        clear.clicked.connect(self._clear_path)
+        self.path_status = QtWidgets.QLabel("Stopped · 0 points")
+        controls.addWidget(self.path_start)
+        controls.addWidget(clear)
+        controls.addWidget(self.path_status)
+        controls.addStretch()
+        layout.addLayout(controls)
+        self.path_canvas, self.path_ax = self._make_3d_canvas("Recorded position")
+        layout.addWidget(NavigationToolbar(self.path_canvas, tab))
+        layout.addWidget(self.path_canvas, 1)
+        self.path_ax.set_xlabel("x [N] [m]")
+        self.path_ax.set_ylabel("y [-E] [m]")
+        self.path_ax.set_zlabel("z [-D] [m]")
+        self.path_line, = self.path_ax.plot([], [], [], color=C_B, linewidth=2)
+        self.path_drawn_revision = -1
+        self.path_point_count = 0
+        return tab
+
+    def _toggle_path_recording(self, enabled):
+        with self.node.lock:
+            self.node.path_recording = enabled
+            if enabled and self.node.path_points:
+                self.node.path_points.append([math.nan] * 3)
+                self.node.path_revision += 1
+        self.path_start.setText("Stop" if enabled else "Start")
+
+    def _clear_path(self):
+        with self.node.lock:
+            self.node.path_points.clear()
+            self.node.path_revision += 1
+        self._update_path()
+
+    def _update_path(self):
+        with self.node.lock:
+            revision = self.node.path_revision
+            recording = self.node.path_recording
+            self.path_status.setText(f"{'Recording' if recording else 'Stopped'} · {self.path_point_count} points")
+            if revision == self.path_drawn_revision:
+                return
+            points = np.asarray(self.node.path_points, dtype=np.float64).reshape(-1, 3)
+        self.path_drawn_revision = revision
+        points = points @ NED_TO_DISPLAY.T
+        self.path_line.set_data_3d(points[:, 0], points[:, 1], points[:, 2])
+        valid = points[np.all(np.isfinite(points), axis=1)]
+        self.path_point_count = len(valid)
+        self.path_status.setText(f"{'Recording' if recording else 'Stopped'} · {self.path_point_count} points")
+        if len(valid):
+            self.path_ax.auto_scale_xyz(valid[:, 0], valid[:, 1], valid[:, 2])
+        self.path_canvas.draw_idle()
 
     def _build_replay_controls(self):
         widget = QtWidgets.QWidget()
@@ -1826,6 +1892,7 @@ class ViewerWindow(QtWidgets.QMainWindow):
             item.setRect(QtCore.QRectF(start, y, max(0.0, end - start), height))
 
     def _update(self):
+        self._update_path()
         nd = self.node
 
         with nd.lock:
