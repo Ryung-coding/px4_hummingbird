@@ -503,23 +503,23 @@ inline TargetCMD avp_full_demo(double t)
 
 utils::TargetCMD contact_demo(double t)
 {
-    static constexpr double YAW_DEG = 45.0;               // [deg]
+    static constexpr double YAW_DEG = -52.3;              // [deg]
 
-    static constexpr double LETTER_CENTER_DIST = 0.35;    // [m]
-    static constexpr double LETTER_HEIGHT      = 0.40;    // [m]
-    static constexpr double LETTER_WIDTH       = 0.25;    // [m]
+    static constexpr double LETTER_CENTER_DIST = 0.32;    // [m]
+    static constexpr double LETTER_HEIGHT      = 0.30;    // [m]
+    static constexpr double LETTER_WIDTH       = 0.22;    // [m]
 
-    static constexpr double APPROACH_DIST = 1.0;          // [m]
-    static constexpr double APPROACH_TIME = 5.0;          // [s]
-    static constexpr double RETREAT_TIME  = 5.0;          // [s]
+    static constexpr double APPROACH_DIST = 1.15 + 0.01;  // [m]
+    static constexpr double APPROACH_SLOW_TIME = 10.0;    // [s]
+    static constexpr double RETREAT_TIME  = APPROACH_DIST / 0.10; // [s]
 
     static constexpr double WRITING_VEL = 0.10;           // [m/s]
 
     static constexpr double PEN_LIFT_DIST     = 0.20;     // [m]
-    static constexpr double PEN_LIFT_TIME     = 2.0;      // [s]
-    static constexpr double PEN_TRANSFER_TIME = 3.0;      // [s]
-    static constexpr double PEN_APPROACH_TIME = 2.0;      // [s]
-    static constexpr double SETTLE_TIME       = 1.0;      // [s]
+    static constexpr double PEN_LIFT_TIME     = 5.0;      // [s]
+    static constexpr double PEN_TRANSFER_TIME = 6.0;      // [s]
+    static constexpr double PEN_APPROACH_TIME = 6.0;      // [s]
+    static constexpr double SETTLE_TIME       = 4.0;      // [s]
 
 
     const double D = LETTER_CENTER_DIST;
@@ -541,6 +541,7 @@ utils::TargetCMD contact_demo(double t)
     // Waypoints ------------------------------------------------
 
     const Eigen::Vector3d INIT(0.0, 0.0, 0.0);
+    const Eigen::Vector3d APPROACH_SLOW_START(std::max(0.0, X - 0.50), 0.0, 0.0);
     const Eigen::Vector3d LIFT(-PEN_LIFT_DIST, 0.0, 0.0);
 
     const Eigen::Vector3d F1(X, F + W/2.0, TOP);
@@ -571,7 +572,8 @@ utils::TargetCMD contact_demo(double t)
 
     // Phase Time -----------------------------------------------
 
-    const double T_APPROACH = APPROACH_TIME;
+    const double T_APPROACH_SLOW_START = APPROACH_SLOW_START.x() / 0.10;
+    const double T_APPROACH = T_APPROACH_SLOW_START + APPROACH_SLOW_TIME;
     const double T_SETTLE   = T_APPROACH + SETTLE_TIME;
 
     const double T_F12 = T_SETTLE + (F2 - F1).norm() / WRITING_VEL;
@@ -623,10 +625,15 @@ utils::TargetCMD contact_demo(double t)
 
     // Initial Approach -----------------------------------------
 
-    if (t < T_APPROACH)
+    if (t < T_APPROACH_SLOW_START)
     {
-        p0 = INIT;       p1 = F1;
-        t0 = 0.0;        t1 = T_APPROACH;
+        p0 = INIT;                  p1 = APPROACH_SLOW_START;
+        t0 = 0.0;                   t1 = T_APPROACH_SLOW_START;
+    }
+    else if (t < T_APPROACH)
+    {
+        p0 = APPROACH_SLOW_START;   p1 = F1;
+        t0 = T_APPROACH_SLOW_START; t1 = T_APPROACH;
     }
     else if (t < T_SETTLE)
     {

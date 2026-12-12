@@ -13,7 +13,7 @@ mocap_to_px4:
   mocap_topic: "/opti_raw"
   output_topic: "/fmu/in/vehicle_visual_odometry"
   target_body_name: "Hummingbird"
-  position_scale: 0.001
+  position_scale: 1.0 # XINGYING셋업이 (mm->m로 변경 확인필요)
   opti_origin: [-0.08, -0.524, 0.016] #z-up기준 HB가 있는 위치를 기입
   position_stddev: 0.02
   orientation_stddev_deg: 3.0

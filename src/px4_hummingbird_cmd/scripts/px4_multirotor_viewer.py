@@ -1036,7 +1036,7 @@ class Px4ViewerNode(Node):
             self.current_replay_time = end_time
 
         for record in self.replay_records[warmup_lo:hi]:
-            self._ingest_replay_record(record)
+            self._ingest_replay_record(record, start_time)
 
         with self.lock:
             if self.real_mode:
@@ -1044,6 +1044,8 @@ class Px4ViewerNode(Node):
             self.current_replay_time = end_time
 
     def _reset_replay_view_state_unlocked(self):
+        self.path_points.clear()
+        self.path_revision += 1
         self.last_pos_sp = np.zeros(3, dtype=np.float64)
         self.last_att_sp_deg = np.zeros(3, dtype=np.float64)
         self.last_thrust_sp = np.zeros(3, dtype=np.float64)
@@ -1099,7 +1101,7 @@ class Px4ViewerNode(Node):
         self.buf_opti_hz = Ring(MAX_SAMPLES, 2)
         self.buf_opti_lost = Ring(MAX_SAMPLES, 2)
 
-    def _ingest_replay_record(self, record):
+    def _ingest_replay_record(self, record, start_time):
         topic = str(record.get("topic", ""))
         data = record.get("data", {})
         t = float(record.get("_replay_t", 0.0))
@@ -1113,6 +1115,16 @@ class Px4ViewerNode(Node):
             with self.lock:
                 self._mark_rx_unlocked("vehicle_local_position", t)
                 self.buf_pos.push([t, pos[0], pos[1], pos[2]])
+                if t >= start_time:
+                    valid = data.get("valid") or {}
+                    raw_pos = data.get("position") or [data.get(axis) for axis in ("x", "y", "z")]
+                    if (valid.get("xy", data.get("xy_valid", True))
+                            and valid.get("z", data.get("z_valid", True))
+                            and len(raw_pos) == 3
+                            and all(json_float(value) is not None for value in raw_pos)):
+                        self.path_points.append(raw_pos)
+                    elif self.path_points and math.isfinite(float(self.path_points[-1][0])):
+                        self.path_points.append([math.nan] * 3)
                 if "velocity" in data:
                     self.buf_vel.push([t, *data["velocity"][:3]])
             if self.real_mode:
@@ -1424,14 +1436,15 @@ class ViewerWindow(QtWidgets.QMainWindow):
         tab = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(tab)
         controls = QtWidgets.QHBoxLayout()
-        self.path_start = QtWidgets.QPushButton("Start")
-        self.path_start.setCheckable(True)
-        self.path_start.toggled.connect(self._toggle_path_recording)
-        clear = QtWidgets.QPushButton("Clear")
-        clear.clicked.connect(self._clear_path)
-        self.path_status = QtWidgets.QLabel("Stopped · 0 points")
-        controls.addWidget(self.path_start)
-        controls.addWidget(clear)
+        if not self.node.replay_enabled:
+            self.path_start = QtWidgets.QPushButton("Start")
+            self.path_start.setCheckable(True)
+            self.path_start.toggled.connect(self._toggle_path_recording)
+            clear = QtWidgets.QPushButton("Clear")
+            clear.clicked.connect(self._clear_path)
+            controls.addWidget(self.path_start)
+            controls.addWidget(clear)
+        self.path_status = QtWidgets.QLabel()
         controls.addWidget(self.path_status)
         controls.addStretch()
         layout.addLayout(controls)
@@ -1464,8 +1477,9 @@ class ViewerWindow(QtWidgets.QMainWindow):
         with self.node.lock:
             revision = self.node.path_revision
             recording = self.node.path_recording
-            self.path_status.setText(f"{'Recording' if recording else 'Stopped'} · {self.path_point_count} points")
+            state = "Replay range" if self.node.replay_enabled else "Recording" if recording else "Stopped"
             if revision == self.path_drawn_revision:
+                self.path_status.setText(f"{state} · {self.path_point_count} points")
                 return
             points = np.asarray(self.node.path_points, dtype=np.float64).reshape(-1, 3)
         self.path_drawn_revision = revision
@@ -1473,7 +1487,7 @@ class ViewerWindow(QtWidgets.QMainWindow):
         self.path_line.set_data_3d(points[:, 0], points[:, 1], points[:, 2])
         valid = points[np.all(np.isfinite(points), axis=1)]
         self.path_point_count = len(valid)
-        self.path_status.setText(f"{'Recording' if recording else 'Stopped'} · {self.path_point_count} points")
+        self.path_status.setText(f"{state} · {self.path_point_count} points")
         if len(valid):
             self.path_ax.auto_scale_xyz(valid[:, 0], valid[:, 1], valid[:, 2])
         self.path_canvas.draw_idle()
@@ -1487,7 +1501,7 @@ class ViewerWindow(QtWidgets.QMainWindow):
 
         self.replay_range_label = QtWidgets.QLabel()
         self.replay_range_slider = ManualRangeSlider()
-        duration_ms = max(1, int(round(self.node.replay_duration * 1000.0)))
+        duration_ms = max(1, math.ceil(self.node.replay_duration * 1000.0))
         start_ms = max(0, duration_ms - int(round(WINDOW_SEC * 1000.0)))
         self.replay_range_slider.setRange(0, duration_ms)
         self.replay_range_slider.setValue((start_ms, duration_ms), emit=False)
