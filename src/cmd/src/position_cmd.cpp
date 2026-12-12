@@ -136,10 +136,10 @@ private:
     px4_msgs::msg::VehicleCommand command;
     command.timestamp = timestamp;
     command.command = px4_msgs::msg::VehicleCommand::VEHICLE_CMD_DO_SET_MODE;
-    command.param1 = params::PX4_CUSTOM_MODE_ENABLED;
-    command.param2 = params::PX4_MAIN_MODE_OFFBOARD;
-    command.target_system = command.source_system = params::PX4_SYSTEM_ID;
-    command.target_component = command.source_component = params::PX4_COMPONENT_ID;
+    command.param1 = 1.0F; // PX4 custom mode enabled.
+    command.param2 = 6.0F; // PX4 custom main mode: Offboard.
+    command.target_system = command.source_system = 1;
+    command.target_component = command.source_component = 1;
     command.from_external = true;
     command_pub_->publish(command);
     last_request_ = stamp;

@@ -29,8 +29,7 @@ def generate_launch_description():
             output='screen',
         ),
         Node(package='localization', executable='gz_pose_tf.py', parameters=[sim_time], output='screen'),
-        Node(package='exploration', executable='subgoal', parameters=[sim_time, {'avp': avp, 'fnug': fnug}], condition=planning, output='screen'),
-        Node(package='cmd', executable='planning', parameters=[sim_time, {'fnug': fnug, 'avp': avp}], condition=planning, output='screen'),
+        Node(package='exploration', executable='baseline', parameters=[sim_time, {'avp': avp, 'fnug': fnug}], condition=planning, output='screen'),
         Node(
             package='cmd',
             executable='position_cmd',

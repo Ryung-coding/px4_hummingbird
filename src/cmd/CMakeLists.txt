@@ -23,15 +23,6 @@ target_link_libraries(px4_servo_to_gz gz-msgs10::gz-msgs10 gz-transport13::gz-tr
 
 install(TARGETS px4_servo_to_gz DESTINATION lib/${PROJECT_NAME})
 
-add_executable(planning src/planning.cpp)
-target_compile_features(planning PRIVATE cxx_std_17)
-if(NOT CMAKE_BUILD_TYPE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(planning PRIVATE -O2)
-endif()
-target_include_directories(planning PRIVATE include)
-ament_target_dependencies(planning rclcpp geometry_msgs nav_msgs sensor_msgs std_msgs px4_msgs visualization_msgs)
-target_link_libraries(planning Eigen3::Eigen)
-
 add_executable(position_cmd src/position_cmd.cpp)
 target_compile_features(position_cmd PRIVATE cxx_std_17)
 target_include_directories(position_cmd PRIVATE include)
@@ -39,7 +30,7 @@ ament_target_dependencies(position_cmd rclcpp geometry_msgs nav_msgs px4_msgs)
 target_link_libraries(position_cmd Eigen3::Eigen)
 target_link_libraries(px4_servo_to_gz Eigen3::Eigen)
 
-install(TARGETS planning position_cmd DESTINATION lib/${PROJECT_NAME})
+install(TARGETS position_cmd DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS scripts/viewer.py DESTINATION lib/${PROJECT_NAME})
 install(FILES include/params.hpp include/utils.hpp DESTINATION include/${PROJECT_NAME})
 ament_export_include_directories(include)

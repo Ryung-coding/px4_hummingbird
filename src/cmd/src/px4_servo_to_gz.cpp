@@ -18,15 +18,31 @@
 #include "params.hpp"
 #include "utils.hpp"
 
+namespace
+{
+// ActuatorServos control[0~1] = beta_1~beta_2 | ActuatorServos control[2~5] = alpha_1~alpha_4
+// Gazebo keeps four beta joints: beta_1 drives front pair 1/4, beta_2 drives rear pair 2/3.
+static constexpr std::array<const char *, 8> SERVO_TOPICS
+{
+  "joint_beta1", "joint_beta2", "joint_beta3", "joint_beta4",
+  "joint_alpha1", "joint_alpha2", "joint_alpha3", "joint_alpha4"
+};
+
+static constexpr std::array<std::size_t, SERVO_TOPICS.size()> SERVO_CONTROL_INDEX
+{
+  0, 1, 1, 0, 2, 3, 4, 5
+};
+}
+
 class Px4ServoToGz : public rclcpp::Node
 {
 public:
   Px4ServoToGz()
   : Node("px4_servo_to_gz")
   {
-    for (std::size_t i = 0; i < params::SERVO_TOPICS.size(); ++i)
+    for (std::size_t i = 0; i < SERVO_TOPICS.size(); ++i)
     {
-      const std::string topic = "/model/hummingbird_0/" + std::string(params::SERVO_TOPICS[i]);
+      const std::string topic = "/model/hummingbird_0/" + std::string(SERVO_TOPICS[i]);
       servo_pubs_[i] = gz_node_.Advertise<gz::msgs::Double>(topic);
 
       if (!servo_pubs_[i].Valid()) RCLCPP_ERROR(this->get_logger(), "Failed to advertise Gazebo topic: %s", topic.c_str());
@@ -46,7 +62,7 @@ public:
 
     actuator_servos_sub_ = this->create_subscription<px4_msgs::msg::ActuatorServos>("/fmu/out/actuator_servos", rclcpp::SensorDataQoS(), std::bind(&Px4ServoToGz::actuatorServosCallback, this, std::placeholders::_1));
 
-    publish_timer_ = this->create_wall_timer(std::chrono::microseconds(params::SERVO_PERIOD_US), [this]()
+    publish_timer_ = this->create_wall_timer(std::chrono::microseconds(1000000 / params::RATE_HZ), [this]()
     {
       const rclcpp::Time now = this->now();
       const double inactive_time = (now - last_actuator_msg_time_).seconds();
@@ -57,7 +73,7 @@ public:
       const double return_elapsed = (now - return_start_time_).seconds();
       const bool return_finished = return_elapsed >= params::SERVO_RETURN_TIME_SEC;
 
-      for (std::size_t i = 0; i < params::SERVO_TOPICS.size(); ++i)
+      for (std::size_t i = 0; i < SERVO_TOPICS.size(); ++i)
       {
         double command = servo_lpf_[i].update(0.0);
 
@@ -84,7 +100,7 @@ public:
 
     for (int repeat = 0; repeat < 5; ++repeat)
     {
-      for (std::size_t i = 0; i < params::SERVO_TOPICS.size(); ++i)
+      for (std::size_t i = 0; i < SERVO_TOPICS.size(); ++i)
       {
         if (!servo_pubs_[i].Valid()) continue;
 
@@ -105,11 +121,11 @@ private:
     last_actuator_msg_time_ = this->now();
     returning_to_zero_ = false;
 
-    for (std::size_t i = 0; i < params::SERVO_TOPICS.size(); ++i)
+    for (std::size_t i = 0; i < SERVO_TOPICS.size(); ++i)
     {
-      const std::size_t control_index = params::SERVO_CONTROL_INDEX[i];
+      const std::size_t control_index = SERVO_CONTROL_INDEX[i];
       const double normalized = std::isfinite(msg->control[control_index]) ? std::clamp(static_cast<double>(msg->control[control_index]), -1.0, 1.0) : 0.0;
-      const double command = normalized * params::SERVO_LIMIT[i];
+      const double command = normalized * (control_index < 2 ? params::BETA_LIMIT : params::ALPHA_LIMIT);
 
       servo_lpf_[i].reset(command);
 
@@ -123,8 +139,8 @@ private:
 
   gz::transport::Node gz_node_;
 
-  std::array<gz::transport::Node::Publisher, params::SERVO_TOPICS.size()> servo_pubs_;
-  std::array<utils::LPF, params::SERVO_TOPICS.size()> servo_lpf_;
+  std::array<gz::transport::Node::Publisher, SERVO_TOPICS.size()> servo_pubs_;
+  std::array<utils::LPF, SERVO_TOPICS.size()> servo_lpf_;
 
   rclcpp::Subscription<px4_msgs::msg::ActuatorServos>::SharedPtr actuator_servos_sub_;
   rclcpp::TimerBase::SharedPtr publish_timer_;
