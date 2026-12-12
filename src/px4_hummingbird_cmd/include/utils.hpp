@@ -505,21 +505,23 @@ utils::TargetCMD contact_demo(double t)
 {
     static constexpr double YAW_DEG = -52.3;              // [deg]
 
-    static constexpr double LETTER_CENTER_DIST = 0.32;    // [m]
-    static constexpr double LETTER_HEIGHT      = 0.30;    // [m]
-    static constexpr double LETTER_WIDTH       = 0.22;    // [m]
+    static constexpr double LETTER_CENTER_DIST = 0.22;    // [m]
+    static constexpr double LETTER_HEIGHT      = 0.17;    // [m]
+    static constexpr double LETTER_WIDTH       = 0.14;    // [m]
 
     static constexpr double APPROACH_DIST = 1.15 + 0.01;  // [m]
     static constexpr double APPROACH_SLOW_TIME = 10.0;    // [s]
     static constexpr double RETREAT_TIME  = APPROACH_DIST / 0.10; // [s]
 
-    static constexpr double WRITING_VEL = 0.10;           // [m/s]
+    static constexpr double WRITING_VEL = 0.07;           // [m/s]
 
     static constexpr double PEN_LIFT_DIST     = 0.20;     // [m]
     static constexpr double PEN_LIFT_TIME     = 5.0;      // [s]
     static constexpr double PEN_TRANSFER_TIME = 6.0;      // [s]
     static constexpr double PEN_APPROACH_TIME = 6.0;      // [s]
-    static constexpr double SETTLE_TIME       = 4.0;      // [s]
+    static constexpr double PEN_LIFT_SETTLE_TIME = 1.0;   // [s]
+    static constexpr double CONTACT_SETTLE_TIME  = 5.0;   // [s]
+    static constexpr double END_SETTLE_TIME      = 4.0;   // [s]
 
 
     const double D = LETTER_CENTER_DIST;
@@ -574,7 +576,7 @@ utils::TargetCMD contact_demo(double t)
 
     const double T_APPROACH_SLOW_START = APPROACH_SLOW_START.x() / 0.10;
     const double T_APPROACH = T_APPROACH_SLOW_START + APPROACH_SLOW_TIME;
-    const double T_SETTLE   = T_APPROACH + SETTLE_TIME;
+    const double T_SETTLE   = T_APPROACH + CONTACT_SETTLE_TIME;
 
     const double T_F12 = T_SETTLE + (F2 - F1).norm() / WRITING_VEL;
     const double T_F23 = T_F12   + (F3 - F2).norm() / WRITING_VEL;
@@ -583,10 +585,10 @@ utils::TargetCMD contact_demo(double t)
     const double T_F56 = T_F45   + (F6 - F5).norm() / WRITING_VEL;
 
     const double T_FA_LIFT     = T_F56         + PEN_LIFT_TIME;
-    const double T_FA_SETTLE1  = T_FA_LIFT     + SETTLE_TIME;
+    const double T_FA_SETTLE1  = T_FA_LIFT     + PEN_LIFT_SETTLE_TIME;
     const double T_FA_TRANSFER = T_FA_SETTLE1  + PEN_TRANSFER_TIME;
     const double T_FA_APPROACH = T_FA_TRANSFER + PEN_APPROACH_TIME;
-    const double T_FA_SETTLE2  = T_FA_APPROACH + SETTLE_TIME;
+    const double T_FA_SETTLE2  = T_FA_APPROACH + CONTACT_SETTLE_TIME;
 
     const double T_A12 = T_FA_SETTLE2 + (A2 - A1).norm() / WRITING_VEL;
     const double T_A23 = T_A12       + (A3 - A2).norm() / WRITING_VEL;
@@ -594,18 +596,18 @@ utils::TargetCMD contact_demo(double t)
     const double T_A45 = T_A34       + (A5 - A4).norm() / WRITING_VEL;
 
     const double T_AI_LIFT     = T_A45         + PEN_LIFT_TIME;
-    const double T_AI_SETTLE1  = T_AI_LIFT     + SETTLE_TIME;
+    const double T_AI_SETTLE1  = T_AI_LIFT     + PEN_LIFT_SETTLE_TIME;
     const double T_AI_TRANSFER = T_AI_SETTLE1  + PEN_TRANSFER_TIME;
     const double T_AI_APPROACH = T_AI_TRANSFER + PEN_APPROACH_TIME;
-    const double T_AI_SETTLE2  = T_AI_APPROACH + SETTLE_TIME;
+    const double T_AI_SETTLE2  = T_AI_APPROACH + CONTACT_SETTLE_TIME;
 
     const double T_I12 = T_AI_SETTLE2 + (I2 - I1).norm() / WRITING_VEL;
 
     const double T_IR_LIFT     = T_I12         + PEN_LIFT_TIME;
-    const double T_IR_SETTLE1  = T_IR_LIFT     + SETTLE_TIME;
+    const double T_IR_SETTLE1  = T_IR_LIFT     + PEN_LIFT_SETTLE_TIME;
     const double T_IR_TRANSFER = T_IR_SETTLE1  + PEN_TRANSFER_TIME;
     const double T_IR_APPROACH = T_IR_TRANSFER + PEN_APPROACH_TIME;
-    const double T_IR_SETTLE2  = T_IR_APPROACH + SETTLE_TIME;
+    const double T_IR_SETTLE2  = T_IR_APPROACH + CONTACT_SETTLE_TIME;
 
     const double T_R12 = T_IR_SETTLE2 + (R2 - R1).norm() / WRITING_VEL;
     const double T_R23 = T_R12       + (R3 - R2).norm() / WRITING_VEL;
@@ -614,7 +616,7 @@ utils::TargetCMD contact_demo(double t)
     const double T_R56 = T_R45       + (R6 - R5).norm() / WRITING_VEL;
 
     const double T_END_RETREAT = T_R56         + RETREAT_TIME;
-    const double T_END_SETTLE  = T_END_RETREAT + SETTLE_TIME;
+    const double T_END_SETTLE  = T_END_RETREAT + END_SETTLE_TIME;
 
 
     Eigen::Vector3d p0, p1;
